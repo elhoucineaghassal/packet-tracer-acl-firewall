@@ -39,34 +39,56 @@ Les ACL classiques sont stateless. La commande `established` permet un filtrage 
 
 **Test :** Depuis le routeur, exécuter `ping 8.8.8.2`.
 
-**Résultat :** 5 paquets envoyés, 5 reçus.
+**Résultat :** 5 paquets envoyés, 5 reçus (100 %).
 
 **Statut :** PASS — La connectivité entre le routeur et le PC-WAN est fonctionnelle.
 
 ## 2. Blocage ICMP depuis le LAN
 
-**Test :** Depuis PC0 (LAN), exécuter `ping 8.8.8.2`.
+**Test :** Depuis PC0, exécuter `ping 8.8.8.2`.
 
 **Résultat :** Destination host unreachable.
 
 **Vérification ACL :** FIREWALL_INTERNE — `deny icmp` : 4 matches.
 
-**Statut :** PASS — Le trafic ICMP provenant du LAN est bloqué conformément à la politique de sécurité.
+**Statut :** PASS — Le trafic ICMP provenant du LAN est bloqué.
 
 ## 3. Blocage DMZ vers LAN
 
-**Test :** Depuis Server0 (DMZ), exécuter `ping 192.168.10.10`.
+**Test :** Depuis Server0, exécuter `ping 192.168.10.10`.
 
 **Résultat :** Destination host unreachable.
 
-**Vérification ACL :** ACL 100 — `deny ip` : 4 matches.
+**Vérification ACL :** ACL 100 — `deny ip` : 77 matches au moment de la vérification.
 
-**Statut :** PASS — Les communications initiées depuis la DMZ vers le LAN sont bloquées.
+**Statut :** PASS — Le trafic non autorisé de la DMZ vers le LAN est bloqué.
 
-## 4. Tests HTTP et HTTPS
+## 4. Test HTTP
 
-**Statut :** À tester.
+**Test :** Depuis PC0, accéder à `http://172.16.0.10`.
 
-## 5. Conclusion
+**Résultat :** La page Web du serveur s'affiche correctement.
 
-Les tests réalisés confirment le fonctionnement des règles ACL de filtrage ICMP depuis le LAN et de blocage du trafic provenant de la DMZ vers le LAN. Les tests HTTP/HTTPS restent à effectuer.
+**Vérification ACL :**
+- FIREWALL_INTERNE — TCP port 80 : 64 matches.
+- ACL 100 — TCP established : 12 matches au moment de la vérification.
+
+**Statut :** PASS — L'accès HTTP est fonctionnel.
+
+## 5. Test HTTPS
+
+**Test :** Depuis PC0, accéder à `https://172.16.0.10`.
+
+**Résultat :** La page Web du serveur reste accessible.
+
+**Vérification ACL :** FIREWALL_INTERNE — TCP port 443 : 35 matches.
+
+**Statut :** PASS — L'accès HTTPS est fonctionnel dans la simulation Packet Tracer.
+
+**Limite :** Ce test confirme l'accessibilité HTTPS dans Packet Tracer, mais ne vérifie pas la validité d'un certificat TLS.
+
+## 6. Conclusion
+
+Les tests réalisés montrent que les règles ACL autorisent le trafic Web HTTP/HTTPS depuis le LAN, bloquent le trafic ICMP provenant du LAN et limitent les communications initiées depuis la DMZ vers le LAN.
+
+La règle TCP `established` permet le passage de certains paquets de réponse TCP. Cette méthode reste un filtrage stateless et ne remplace pas un pare-feu stateful.
