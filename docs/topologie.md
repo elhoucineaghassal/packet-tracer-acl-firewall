@@ -7,7 +7,7 @@ Ce projet consiste à concevoir et sécuriser une infrastructure réseau simulé
 L'architecture est organisée en trois zones :
 
 - **LAN** : réseau local destiné aux utilisateurs.
-- **DMZ** : zone démilitarisée hébergeant un serveur.
+- **DMZ** : zone démilitarisée hébergeant un serveur Web.
 - **WAN** : réseau externe simulé par un PC.
 
 L'objectif est de segmenter le réseau et de contrôler les communications à l'aide de VLAN et d'ACL étendues.
@@ -19,7 +19,7 @@ L'objectif est de segmenter le réseau et de contrôler les communications à l'
 | Routeur Cisco 2911 | Routage inter-VLAN et filtrage |
 | Switch Cisco 2960 | Commutation et segmentation VLAN |
 | PC0 | Poste utilisateur LAN |
-| Server0 | Serveur situé dans la DMZ |
+| Server0 | Serveur Web situé dans la DMZ |
 | PC1 | Machine externe simulant le WAN |
 
 ## 3. Plan d'adressage IP
@@ -31,9 +31,9 @@ L'objectif est de segmenter le réseau et de contrôler les communications à l'
 | Routeur | Gi0/1 (WAN) | 8.8.8.1 | 255.255.255.0 | — |
 | PC0 (LAN) | FastEthernet | 192.168.10.10 | 255.255.255.0 | 192.168.10.254 |
 | Server0 (DMZ) | FastEthernet | 172.16.0.10 | 255.255.255.0 | 172.16.0.254 |
-| PC1 (WAN) | À vérifier | À vérifier | À vérifier | À vérifier |
+| PC1 (WAN) | FastEthernet | 8.8.8.2 | 255.255.255.0 | 8.8.8.1 |
 
-*Remarque : l'adresse IP de PC1 doit être relevée directement dans Packet Tracer. Le réseau WAN est simulé dans ce laboratoire.*
+**Remarque :** Le réseau WAN est simulé dans Packet Tracer et ne représente pas une connexion Internet réelle.
 
 ## 4. Segmentation VLAN
 
@@ -61,20 +61,24 @@ Chaque sous-interface possède une adresse IP servant de passerelle aux équipem
 
 Plusieurs ACL étendues sont utilisées pour contrôler les communications :
 
-- **ACL 100** : bloque les communications initiées depuis la DMZ vers le LAN.
+- **ACL 100** : autorise certains paquets TCP de retour provenant de la DMZ vers le LAN avec le mot-clé `established`, puis bloque les autres communications IP de la DMZ vers le LAN.
 - **FIREWALL_INTERNE** : autorise le trafic TCP HTTP (port 80) et HTTPS (port 443) provenant du LAN, bloque les requêtes ICMP et refuse les autres trafics IP.
 - **RETOUR_WEB** : utilise le mot-clé `established` pour autoriser certains paquets TCP de retour vers le LAN.
 
-La configuration `established` constitue une méthode de filtrage stateless et ne remplace pas un véritable pare-feu stateful.
+**Limite technique :** Le mécanisme `established` vérifie les indicateurs ACK ou RST des paquets TCP. Il constitue une méthode de filtrage stateless et ne remplace pas un véritable pare-feu stateful.
 
 ## 7. Objectifs du laboratoire
 
 - Segmenter le réseau avec les VLAN.
 - Assurer le routage inter-VLAN.
 - Contrôler les flux entre LAN, DMZ et WAN.
-- Autoriser certains services réseau et bloquer les communications non autorisées.
+- Autoriser les services HTTP et HTTPS.
+- Bloquer les communications ICMP non autorisées.
 - Vérifier le fonctionnement des ACL à travers des tests de connectivité.
+- Analyser les compteurs des règles ACL.
 
-## 8. Remarque
+## 8. Documentation complémentaire
 
-Les résultats des tests et les paramètres définitifs doivent être vérifiés directement dans le fichier Packet Tracer avant de considérer la documentation comme finale.
+Les configurations des équipements sont disponibles dans le dossier `configs/`.
+
+Les résultats des tests sont
