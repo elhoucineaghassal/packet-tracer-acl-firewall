@@ -1,19 +1,23 @@
-
 version 15.0
 hostname Switch
 
 spanning-tree mode pvst
 spanning-tree extend system-id
 
+! LAN - VLAN 10
 interface FastEthernet0/1
+ switchport mode access
  switchport access vlan 10
 
+! DMZ - VLAN 20
 interface FastEthernet0/2
+ switchport mode access
  switchport access vlan 20
 
+! Trunk connection to Router
 interface GigabitEthernet0/1
- switchport trunk allowed vlan 10,20
  switchport mode trunk
+ switchport trunk allowed vlan 10,20
 
 interface Vlan1
  no ip address
