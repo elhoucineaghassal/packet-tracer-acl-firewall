@@ -81,4 +81,4 @@ Plusieurs ACL étendues sont utilisées pour contrôler les communications :
 
 Les configurations des équipements sont disponibles dans le dossier `configs/`.
 
-Les résultats des tests sont
+Les résultats des tests sont présentés dans `tests.md`, et les captures d'écran sont disponibles dans le dossier `captures/`.
