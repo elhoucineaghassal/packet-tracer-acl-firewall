@@ -2,17 +2,19 @@
 
 ## 1. Objectif
 
-Cette section présente les tests de connectivité et de filtrage réalisés dans Cisco Packet Tracer.
+Cette section présente les tests de connectivité et de filtrage réalisés dans Cisco Packet Tracer afin de vérifier le fonctionnement des ACL configurées sur le routeur.
 
-## 2. Tests prévus
+## 2. Politique de filtrage prévue
 
 | Test | Source | Destination | Résultat attendu |
 |---|---|---|---|
-| HTTP | LAN | Réseau externe | Autorisé |
-| HTTPS | LAN | Réseau externe | Autorisé |
-| ICMP | LAN | Réseau externe | Bloqué |
+| HTTP | LAN | Serveur Web DMZ | Autorisé |
+| HTTPS | LAN | Serveur Web DMZ | Autorisé |
+| ICMP | LAN | Réseau WAN | Bloqué |
 | DNS | LAN | Serveur DNS externe | Bloqué par la configuration actuelle |
-| Trafic DMZ vers LAN | DMZ | LAN | Bloqué |
+| ICMP | DMZ | LAN | Bloqué |
+
+**Remarque :** Le test DNS n'a pas été exécuté. Son blocage est déduit des règles ACL actuelles, qui n'autorisent pas le trafic DNS.
 
 ## 3. Vérification des ACL
 
@@ -22,30 +24,29 @@ Commande utilisée :
 show access-lists
 ```
 
-Cette commande permet de consulter les règles ACL et leurs compteurs de correspondance.
+Cette commande permet de consulter les règles ACL ainsi que leurs compteurs de correspondance (*match counters*).
 
 ## 4. Résultats expérimentaux
 
-À compléter après l'exécution des tests dans Cisco Packet Tracer.
+### 4.1 Connectivité WAN
 
-Des captures d'écran seront ajoutées pour documenter les résultats.
+**Test :** Depuis le routeur, exécuter :
 
-## 5. Limites
-
-Les ACL classiques sont stateless. La commande `established` permet un filtrage TCP basé sur les flags ACK/RST, mais ne constitue pas une véritable inspection stateful.
-# Tests de validation du pare-feu
-
-## 1. Connectivité WAN
-
-**Test :** Depuis le routeur, exécuter `ping 8.8.8.2`.
+```bash
+ping 8.8.8.2
+```
 
 **Résultat :** 5 paquets envoyés, 5 reçus (100 %).
 
 **Statut :** PASS — La connectivité entre le routeur et le PC-WAN est fonctionnelle.
 
-## 2. Blocage ICMP depuis le LAN
+### 4.2 Blocage ICMP depuis le LAN
 
-**Test :** Depuis PC0, exécuter `ping 8.8.8.2`.
+**Test :** Depuis PC0, exécuter :
+
+```bash
+ping 8.8.8.2
+```
 
 **Résultat :** Destination host unreachable.
 
@@ -53,19 +54,27 @@ Les ACL classiques sont stateless. La commande `established` permet un filtrage 
 
 **Statut :** PASS — Le trafic ICMP provenant du LAN est bloqué.
 
-## 3. Blocage DMZ vers LAN
+### 4.3 Blocage ICMP de la DMZ vers le LAN
 
-**Test :** Depuis Server0, exécuter `ping 192.168.10.10`.
+**Test :** Depuis Server0, exécuter :
+
+```bash
+ping 192.168.10.10
+```
 
 **Résultat :** Destination host unreachable.
 
 **Vérification ACL :** ACL 100 — `deny ip` : 77 matches au moment de la vérification.
 
-**Statut :** PASS — Le trafic non autorisé de la DMZ vers le LAN est bloqué.
+**Statut :** PASS — Le trafic ICMP de la DMZ vers le LAN est bloqué.
 
-## 4. Test HTTP
+### 4.4 Test HTTP
 
-**Test :** Depuis PC0, accéder à `http://172.16.0.10`.
+**Test :** Depuis PC0, accéder à :
+
+```text
+http://172.16.0.10
+```
 
 **Résultat :** La page Web du serveur s'affiche correctement.
 
@@ -73,11 +82,15 @@ Les ACL classiques sont stateless. La commande `established` permet un filtrage 
 - FIREWALL_INTERNE — TCP port 80 : 64 matches.
 - ACL 100 — TCP established : 12 matches au moment de la vérification.
 
-**Statut :** PASS — L'accès HTTP est fonctionnel.
+**Statut :** PASS — L'accès HTTP entre le LAN et le serveur Web de la DMZ est fonctionnel.
 
-## 5. Test HTTPS
+### 4.5 Test HTTPS
 
-**Test :** Depuis PC0, accéder à `https://172.16.0.10`.
+**Test :** Depuis PC0, accéder à :
+
+```text
+https://172.16.0.10
+```
 
 **Résultat :** La page Web du serveur reste accessible.
 
@@ -87,8 +100,21 @@ Les ACL classiques sont stateless. La commande `established` permet un filtrage 
 
 **Limite :** Ce test confirme l'accessibilité HTTPS dans Packet Tracer, mais ne vérifie pas la validité d'un certificat TLS.
 
+## 5. Limites
+
+Les ACL classiques Cisco sont stateless : elles ne maintiennent pas une véritable table de suivi des connexions.
+
+La commande `established` permet d'autoriser certains paquets TCP contenant les flags ACK ou RST. Elle ne constitue donc pas une véritable inspection stateful.
+
+Le test DNS n'a pas été exécuté. Son blocage est attendu d'après la configuration actuelle.
+
 ## 6. Conclusion
 
-Les tests réalisés montrent que les règles ACL autorisent le trafic Web HTTP/HTTPS depuis le LAN, bloquent le trafic ICMP provenant du LAN et limitent les communications initiées depuis la DMZ vers le LAN.
+Les tests réalisés montrent que :
+
+- La connectivité entre le routeur et le PC-WAN est fonctionnelle.
+- Le trafic ICMP provenant du LAN vers le WAN est bloqué.
+- Le trafic ICMP de la DMZ vers le LAN est bloqué.
+- Les accès HTTP et HTTPS entre le LAN et le serveur Web de la DMZ sont fonctionnels.
 
 La règle TCP `established` permet le passage de certains paquets de réponse TCP. Cette méthode reste un filtrage stateless et ne remplace pas un pare-feu stateful.
